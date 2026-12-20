@@ -41,3 +41,15 @@ body {
 .premium-swiper .swiper-button-disabled {
   opacity: 0.35;
 }
+
+.premium-swiper .swiper-pagination-bullet {
+  background: #ffffff;
+  opacity: 0.6;
+}
+
+.premium-swiper .swiper-pagination-bullet-active {
+  background: #10b981;
+  opacity: 1;
+  width: 22px;
+  border-radius: 9999px;
+}
