@@ -1,139 +1,89 @@
-# 🏡 PlotNest — Property Listing Made Simple
+# PlotNest
 
-**PlotNest** is a complete property listing web app built with the MERN stack (MongoDB, Express, React, Node.js).  
-It’s made for anyone who wants an easier way to **list**, **search**, and **manage** properties — all in one place.
+A property listing platform where owners list homes for sale or rent and buyers contact them directly. Built with the MERN stack (MongoDB, Express, React, Node.js) and deployed on Vercel.
 
----
+- Live app: [plot-nest-estate.vercel.app](https://plot-nest-estate.vercel.app)
+- Source: [github.com/Mateeb-Haider/PlotNest](https://github.com/Mateeb-Haider/PlotNest)
 
-## 💡 The Problem I Wanted to Solve
+## The problem
 
-People who post or find properties usually face problems like:
-- Complicated upload forms  
-- Messy layouts  
-- Slow or confusing search options  
+Property portals are often slow to search and hard to post on. Upload forms are long, layouts are cluttered, and filters rarely match how people actually describe what they want. Owners also end up paying agents just to get a listing seen.
 
-So I created **PlotNest**, a clean and easy platform where:
-- 🏠 Sellers can upload their property listings with images  
-- 🔍 Buyers can find properties fast with filters and search  
-- 👨‍💼 Admins can control and manage listings safely  
+## The solution
 
----
+PlotNest keeps the flow short on both sides:
 
-## ⚙️ What PlotNest Can Do
+- **Owners** create a listing in a few minutes: type, address, rooms, photos and price. They can edit or remove it any time from their account.
+- **Buyers and renters** search by city, price, bedrooms, bathrooms, furnishing and parking, save homes they like, and email the owner from the listing page.
 
-✅ Create, update, and delete property listings  
-🖼️ Upload multiple images (saved on Cloudinary)  
-🔐 Log in and sign up securely using cookies (JWT)  
-👤 User profile with all your listings  
-🔎 Smart search with filters (offer, type, furnished, parking)  
-📊 Sorting & pagination for better browsing  
-🛠️ Admin panel to view all users and listings  
-☁️ Fully deployed on **Vercel** (Frontend + Backend)
+## Features
 
----
+- Sign up and sign in with email or Google, using JWT in an httpOnly cookie
+- Create, edit and delete listings with up to six photos, stored on Cloudinary
+- Search with filters, sorting and pagination, with filters kept in the URL so results can be shared
+- Listing pages with a photo viewer, key facts, a map link and similar homes
+- Saved homes, stored in the browser
+- An account page to manage your profile and listings
 
-## 🧠 A Small Problem That Taught Me a Lot
-
-When I deployed the app, everything worked locally —  
-but after going live, users couldn’t log in or access protected pages.  
-The issue was caused by **cookies and CORS (cross-origin rules)**.
-
-### ✅ My Fixes
-**Backend**
-```js
-res.cookie("token", token, {
-  httpOnly: true,
-  sameSite: "None",
-  secure: process.env.NODE_ENV === "production",
-});
-```
-- Added `httpOnly` for safety.  
-- Used `sameSite: 'None'` and `secure: true` in production.  
-- Made sure cookies are cleared using the same rules.
-
-**Frontend**
-```js
-axios.defaults.withCredentials = true;
-```
-- Ensures every request sends login credentials properly.
-
-**Middleware**
-- Verified user login **before checking roles**.  
-- Fixed ownership issues by converting ObjectIds to strings.
-
-💡 **Lesson Learned:**  
-Small cookie settings can silently break authentication after deployment.  
-Fixing them early saves hours of debugging and keeps users happy.
-
----
-
-## 🌍 Live Demo and Source Code
-
-🔗 **Live App:** [https://plot-nest-estate.vercel.app](https://plot-nest-estate.vercel.app)  
-💻 **GitHub Repo:** [https://github.com/Muteeb-Haider55/PlotNest](https://github.com/Muteeb-Haider55/PlotNest)
-
----
-
-## 🤖 AI Features
+## AI features
 
 PlotNest uses Claude (Anthropic) for:
 
-- **Nesty, the AI assistant**: a chat bubble on every page that searches real listings and answers questions
-- **AI search**: describe a home in plain English ("furnished 2 bed for rent in Lahore under $1500") and it becomes filters
-- **AI listing writer**: owners get a title and description written from their details
-- **AI price suggestion**: a price range based on similar listings on the site
-- **Listing insights**: highlights, things to check, and a price verdict on every listing page
+- **Search by description.** "Furnished 2 bed for rent in Lahore under $1,500" becomes the matching filters.
+- **Assistant.** A chat panel on every page that searches live listings and answers questions about using the site.
+- **Listing writer.** Drafts a title and description from the owner's details and notes.
+- **Price suggestion.** Suggests a price range by comparing similar listings on the site.
+- **Listing insights.** Highlights, things to check and a price verdict on each listing page.
 
-Without an API key, every feature falls back to built-in rules, so the app still works.
-To turn on Claude, set `ANTHROPIC_API_KEY` in `api/.env` (or sign in with `ant auth login` and set `AI_ENABLED=true`).
+Every AI feature has a rule-based fallback, so the app works without an API key. AI endpoints are rate-limited per visitor.
 
----
+## Tech stack
 
-## 🧪 Run Locally
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS, Redux Toolkit, React Router, Swiper |
+| Backend | Node.js, Express 5, Mongoose 8, JWT, bcrypt |
+| Services | MongoDB Atlas, Cloudinary, Firebase Auth (Google), Anthropic API |
+| Hosting | Vercel (frontend and API) |
 
-1. **Database.** Use your MongoDB Atlas string, or run MongoDB in Docker:
+## Challenges
+
+**Sign-in broke after deployment.** Everything worked locally, but in production users could not stay signed in. The frontend and API run on different domains, so the browser dropped the auth cookie. The fix was to set the cookie with `httpOnly`, `secure` and `sameSite: "None"` in production (and `Lax` locally), clear it with the same options on sign-out, and send every request with `credentials: "include"`.
+
+**Ownership checks.** Owner checks compared a MongoDB ObjectId with a string, so they failed even for the real owner. Creating a listing also trusted the owner ID sent by the client. The API now compares IDs as strings, takes the owner from the signed-in user, and returns 403 when someone edits or deletes a listing they don't own.
+
+**Keeping AI optional.** The AI features had to work without an API key during development. Each endpoint tries Claude first and falls back to a rule-based version, and the response says which one answered.
+
+## Run locally
+
+1. Start MongoDB. Use an Atlas connection string, or run it in Docker:
    ```bash
    docker run -d --name plotnest-mongo -p 27018:27017 mongo
    ```
-2. **Environment.** Copy `api/.env.example` to `api/.env` and `client/.env.example` to `client/.env`, then fill them in.
-   For Docker, use `MONGO=mongodb://localhost:27018/plotnest`.
-3. **Backend**
+2. Copy `api/.env.example` to `api/.env` and `client/.env.example` to `client/.env`, then fill them in. For Docker, use `MONGO=mongodb://localhost:27018/plotnest`.
+3. Start the API:
    ```bash
    cd api
    npm install
    npm run seed   # optional: demo users and listings
    npm run dev
    ```
-4. **Frontend**
+4. Start the frontend:
    ```bash
    cd client
    npm install
    npm run dev
    ```
 
-Demo accounts created by `npm run seed` (local development only): `demo@plotnest.test` / `demo1234` and `sara@plotnest.test` / `demo1234`.
+The seed script creates two local demo accounts: `demo@plotnest.test` and `sara@plotnest.test`, both with password `demo1234`.
 
-If API calls fail locally, check that:
-- the backend port matches `VITE_API_BASE_URL` in `client/.env`
-- `FRONTEND_URL` in `api/.env` has no trailing slash
-- `GET /api/health` on the backend says the database is connected
+To enable Claude, set `ANTHROPIC_API_KEY` in `api/.env`, or sign in with `ant auth login` and set `AI_ENABLED=true`.
 
----
+If API calls fail, check that the API port matches `VITE_API_BASE_URL`, that `FRONTEND_URL` has no trailing slash, and that `GET /api/health` reports the database as connected.
 
-## 📚 What I Learned
+## What I learned
 
-- Always test **authentication and cookies** after deployment.  
-- Verify **ownership and admin roles** properly.  
-- Clear cookies using the same attributes you set them with.  
-- Small setup details can cause big issues in production.
-
----
-
-## 💬 Final Note
-
-If you’re building your own web app and face similar issues with login, cookies, or deployment —  
-feel free to **check my repo** or **message me**.  
-I also added a short checklist in the case study folder to help others avoid the same problem.
-
----
-
+- Test authentication on the deployed site, not just locally. Cookie settings that work on one domain can fail across two.
+- Enforce ownership on the server and never trust IDs sent by the client.
+- Clear cookies with the same options used to set them.
+- Build a fallback for any external service the app depends on.
