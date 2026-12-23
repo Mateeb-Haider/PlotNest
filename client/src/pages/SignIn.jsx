@@ -1,88 +1,84 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  signInStart,
-  signInFailure,
-  signInSuccess,
-} from "../redux/user/userSlice.js";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { signInStart, signInFailure, signInSuccess } from "../redux/user/userSlice.js";
 import OAuth from "../components/OAuth.jsx";
-import Loader from "../components/Loader.jsx";
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import AuthCard from "../components/AuthCard.jsx";
+import Spinner from "../components/Spinner.jsx";
+import { useToast } from "../components/Toast.jsx";
+import { api } from "../lib/api";
+
+const inputClass = "input h-12";
 
 const SignIn = () => {
-  {
-    /* emerald-600 */
-  }
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({});
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/";
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const { loading, error } = useSelector((state) => state.user);
   const dispatch = useDispatch();
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.id]: e.target.value,
-    });
-  };
-  const handlSubmit = async (e) => {
+  const toast = useToast();
+
+  const handleChange = (e) => setFormData({ ...formData, [e.target.id]: e.target.value });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       dispatch(signInStart());
-
-      const res = await fetch(`${API_BASE_URL}/api/auth/signin`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-      if (data.success === false) {
-        dispatch(signInFailure(data.message));
-        return;
-      }
+      const data = await api("/api/auth/signin", { method: "POST", body: formData });
       dispatch(signInSuccess(data));
-      navigate("/");
-    } catch (error) {
-      dispatch(signInFailure(error.message));
+      toast(`Welcome back, ${data.username}!`);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      dispatch(signInFailure(err.message));
     }
   };
+
   return (
-    <div className=" p-3 max-w-lg mx-auto bg-emerald-50">
-      <h1 className="text-3xl text-center font-bold my-7">Sign In</h1>
-      <form onSubmit={handlSubmit} className="flex flex-col gap-4">
-        <input
-          type="email"
-          placeholder="email"
-          className=" border p-3 rounded-lg"
-          id="email"
-          onChange={handleChange}
-        />
-        <input
-          type="password"
-          placeholder="password"
-          className=" border p-3 rounded-lg"
-          id="password"
-          onChange={handleChange}
-        />
-        <button
-          disabled={loading}
-          className=" bg-emerald-600 text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-80"
-        >
-          {loading ? <Loader /> : "Sign In"}
+    <AuthCard
+      title="Sign in" subtitle="Sign in to save homes, list property and contact owners."
+      footer={
+        <>
+        Don't have an account?{" "}
+        <Link to="/sign-up" className="font-semibold text-ink underline underline-offset-2">Sign up</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="email" className="label">Email</label>
+          <input type="email" placeholder="you@example.com" autoComplete="email" required className={inputClass} id="email" value={formData.email} onChange={handleChange} />
+        </div>
+        <div>
+        <label htmlFor="password" className="label">Password</label>
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Your password"
+            autoComplete="current-password"
+            required
+            className={inputClass}
+            id="password"
+            value={formData.password}
+            onChange={handleChange}
+          />
+          <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-ink" aria-label={showPassword ? "Hide password" : "Show password"}>
+            {showPassword ? <FaEyeSlash /> : <FaEye />}
+          </button>
+        </div>
+        </div>
+        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
+        <button disabled={loading} className="btn-primary h-12 text-[15px]">
+          {loading && <Spinner className="h-4 w-4" />} Sign in
         </button>
-        <OAuth />
+        <div className="flex items-center gap-3 text-xs text-neutral-500">
+          <span className="h-px flex-1 bg-neutral-200" /> or <span className="h-px flex-1 bg-neutral-200" />
+        </div>
+        <OAuth redirectTo={redirectTo} />
       </form>
-      <div className="flex gap-2 mt-5">
-        <p>Dont have an account?</p>
-        <Link to="/sign-up">
-          <span className="text-blue-700">Sign up</span>
-        </Link>
-      </div>
-      {error && <p className="text-red-500 mt-5">{error}</p>}
-    </div>
+    </AuthCard>
   );
 };
 

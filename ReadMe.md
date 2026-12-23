@@ -74,33 +74,49 @@ Fixing them early saves hours of debugging and keeps users happy.
 
 ---
 
+## 🤖 AI Features
+
+PlotNest uses Claude (Anthropic) for:
+
+- **Nesty, the AI assistant**: a chat bubble on every page that searches real listings and answers questions
+- **AI search**: describe a home in plain English ("furnished 2 bed for rent in Lahore under $1500") and it becomes filters
+- **AI listing writer**: owners get a title and description written from their details
+- **AI price suggestion**: a price range based on similar listings on the site
+- **Listing insights**: highlights, things to check, and a price verdict on every listing page
+
+Without an API key, every feature falls back to built-in rules, so the app still works.
+To turn on Claude, set `ANTHROPIC_API_KEY` in `api/.env` (or sign in with `ant auth login` and set `AI_ENABLED=true`).
+
+---
+
 ## 🧪 Run Locally
 
-Make sure both backend and frontend use local URLs:
+1. **Database.** Use your MongoDB Atlas string, or run MongoDB in Docker:
+   ```bash
+   docker run -d --name plotnest-mongo -p 27018:27017 mongo
+   ```
+2. **Environment.** Copy `api/.env.example` to `api/.env` and `client/.env.example` to `client/.env`, then fill them in.
+   For Docker, use `MONGO=mongodb://localhost:27018/plotnest`.
+3. **Backend**
+   ```bash
+   cd api
+   npm install
+   npm run seed   # optional: demo users and listings
+   npm run dev
+   ```
+4. **Frontend**
+   ```bash
+   cd client
+   npm install
+   npm run dev
+   ```
 
-- `api/.env`
-  - `FRONTEND_URL=http://localhost:5173`
-  - `MONGO=...`
-  - `JWT_SECRET=...`
-- `client/.env`
-  - `VITE_API_BASE_URL=http://localhost:3000`
+Demo accounts created by `npm run seed` (local development only): `demo@plotnest.test` / `demo1234` and `sara@plotnest.test` / `demo1234`.
 
-Start both apps in separate terminals:
-
-- Backend
-  - `cd api`
-  - `npm install`
-  - `npm run dev`
-- Frontend
-  - `cd client`
-  - `npm install`
-  - `npm run dev`
-
-If login/listing API calls fail locally, check that:
-- backend is running on port `3000`
-- frontend is running on port `5173`
-- `FRONTEND_URL` has no trailing slash
-
+If API calls fail locally, check that:
+- the backend port matches `VITE_API_BASE_URL` in `client/.env`
+- `FRONTEND_URL` in `api/.env` has no trailing slash
+- `GET /api/health` on the backend says the database is connected
 
 ---
 

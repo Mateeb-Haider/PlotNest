@@ -1,49 +1,46 @@
 import mongoose from "mongoose";
 
-let retryCount = 0;
-const maxRetries = 5;
-
-const connectDatabase = async () => {
-  try {
-    const data = await mongoose.connect(process.env.MONGO, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 30000,
-      socketTimeoutMS: 45000,
-      retryWrites: true,
-      maxPoolSize: 10,
-    });
-
-    console.log(`MongoDB connected: ${data.connection.host}`);
-    retryCount = 0;
-  } catch (err) {
-    console.error(
-      `Database connection failed (attempt ${retryCount + 1}/${maxRetries}):`,
-      err.message
-    );
-
-    if (retryCount < maxRetries) {
-      retryCount++;
-      console.log(`Retrying in 5 seconds...`);
-      setTimeout(connectDatabase, 5000);
-    } else {
-      console.error("Max retries reached. Exiting...");
-      process.exit(1);
-    }
-  }
-};
+// Reuse one connection across requests (and across serverless invocations).
+let connectionPromise = null;
 
 mongoose.connection.on("disconnected", () => {
-  console.log("MongoDB disconnected! Attempting to reconnect...");
-  connectDatabase();
+  console.log("MongoDB disconnected");
 });
 
 mongoose.connection.on("error", (err) => {
-  console.error("MongoDB connection error:", err);
+  console.error("MongoDB connection error:", err.message);
 });
 
-mongoose.connection.on("reconnected", () => {
-  console.log("MongoDB reconnected successfully");
-});
+const connectDatabase = async () => {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+
+  if (!process.env.MONGO) {
+    throw new Error("MONGO connection string is not set in api/.env");
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(process.env.MONGO, {
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 10,
+      })
+      .then((conn) => {
+        console.log(`MongoDB connected: ${conn.connection.host}`);
+        return conn.connection;
+      })
+      .catch((err) => {
+        // Allow the next request to try again instead of caching the failure.
+        connectionPromise = null;
+        const error = new Error(
+          `Database unavailable: ${err.message}. Check MONGO in api/.env.`
+        );
+        error.statusCode = 503;
+        throw error;
+      });
+  }
+
+  return connectionPromise;
+};
 
 export default connectDatabase;

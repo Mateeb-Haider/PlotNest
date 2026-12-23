@@ -1,55 +1,69 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { FaEnvelope } from "react-icons/fa";
+import { api, DEFAULT_AVATAR } from "../lib/api";
+import Spinner from "./Spinner";
 
 export default function Contact({ listing }) {
   const [landlord, setLandlord] = useState(null);
-  const [message, setMessage] = useState("");
-  const onChange = (e) => {
-    setMessage(e.target.value);
-  };
+  const [error, setError] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState(
+    `Hi, I'm interested in "${listing.name}". Is it still available? I'd like to arrange a viewing.`
+  );
 
   useEffect(() => {
-    const fetchLandlord = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/user/${listing.userRef}`, {
-          credentials: "include",
-        });
-        const data = await res.json();
-        setLandlord(data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchLandlord();
-  }, [listing.userRef]);
-  return (
-    <>
-      {landlord && (
-        <div className="flex flex-col gap-2">
-          <p>
-            Contact <span className="font-semibold">{landlord.username}</span>{" "}
-            for{" "}
-            <span className="font-semibold">{listing.name.toLowerCase()}</span>
-          </p>
-          <textarea
-            name="message"
-            id="message"
-            rows="2"
-            value={message}
-            onChange={onChange}
-            placeholder="Enter your message here..."
-            className="w-full border p-3 rounded-lg"
-          ></textarea>
+    if (!open || landlord) return;
+    api(`/api/user/${listing.userRef}`)
+      .then(setLandlord)
+      .catch((err) => setError(err.message));
+  }, [open, landlord, listing.userRef]);
 
-          <Link
-            to={`mailto:${landlord.email}?subject=Regarding ${listing.name}&body=${message}`}
-            className="bg-slate-700 text-white text-center p-3 uppercase rounded-lg hover:opacity-95"
-          >
-            Send Message
-          </Link>
-        </div>
-      )}
-    </>
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="btn-primary h-12 w-full text-[15px]"
+      >
+        <FaEnvelope /> Contact owner
+      </button>
+    );
+  }
+
+  if (error) return <p className="text-sm text-red-600">{error}</p>;
+  if (!landlord)
+    return (
+      <div className="flex justify-center py-3 text-neutral-500">
+        <Spinner />
+      </div>
+    );
+
+  const mailto = `mailto:${landlord.email}?subject=${encodeURIComponent(`Regarding ${listing.name}`)}&body=${encodeURIComponent(message)}`;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <img
+          src={landlord.avatar}
+          onError={(e) => {
+            e.currentTarget.src = `${DEFAULT_AVATAR}${encodeURIComponent(landlord.username)}`;
+          }}
+          alt=""
+          className="h-10 w-10 rounded-full object-cover"
+        />
+        <p className="text-sm text-neutral-700">
+          Message <span className="font-semibold">{landlord.username}</span>
+        </p>
+      </div>
+      <textarea
+        rows="4"
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        aria-label="Your message"
+        className="input text-sm"
+      />
+      <a href={mailto} className="btn-primary h-12 w-full text-[15px]">
+        Send via email
+      </a>
+    </div>
   );
 }

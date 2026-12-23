@@ -1,122 +1,98 @@
-import React from "react";
-import { FaBuilding, FaHome, FaChartLine, FaUsers } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../lib/api";
+
+const steps = {
+  "Looking for a home": [
+    ["Search", "Filter by city, budget, bedrooms and features, or describe what you want in a sentence."],
+    ["Save", "Heart the homes you like and compare them later on the Saved page."],
+    ["Contact", "Sign in and message the owner directly. There's no agent in between."],
+  ],
+  "Listing a property": [
+    ["Add the basics", "Type, address, rooms and a few photos. It takes about five minutes."],
+    ["Get help with the words", "PlotNest can write the title and description and suggest a price from similar homes."],
+    ["Hear from people", "Interested buyers and tenants email you directly. Edit or remove the listing any time."],
+  ],
+};
 
 const About = () => {
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    api("/api/listing/stats").then(setStats).catch(() => {});
+  }, []);
+
   return (
-    <div className="min-h-screen bg-emerald-50">
-      {/* Our Story */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <h2 className="text-3xl font-bold text-emerald-800 mb-6">
-              Our Story
-            </h2>
-            <p className="text-gray-700 mb-4">
-              Founded in 2023, PlotNest began with a simple mission: to make
-              property hunting easier, faster, and more transparent. What
-              started as a small team of real estate enthusiasts has grown into
-              a trusted platform connecting thousands of buyers and sellers
-              every month.
-            </p>
-            <p className="text-gray-700">
-              We leverage cutting-edge technology and local market expertise to
-              provide our clients with the best possible real estate experience.
-            </p>
-          </div>
-          <div className="bg-emerald-100 rounded-xl p-6 shadow-lg">
-            <img
-              src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
-              alt="Real estate team"
-              className="rounded-lg w-full h-auto object-cover"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Stats Section */}
-      <div className="bg-emerald-700 text-white py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="p-4">
-              <FaBuilding className="text-4xl mx-auto mb-4 text-emerald-300" />
-              <h3 className="text-3xl font-bold mb-2">10,000+</h3>
-              <p className="text-emerald-100">Properties Listed</p>
-            </div>
-            <div className="p-4">
-              <FaHome className="text-4xl mx-auto mb-4 text-emerald-300" />
-              <h3 className="text-3xl font-bold mb-2">5,000+</h3>
-              <p className="text-emerald-100">Happy Clients</p>
-            </div>
-            <div className="p-4">
-              <FaChartLine className="text-4xl mx-auto mb-4 text-emerald-300" />
-              <h3 className="text-3xl font-bold mb-2">98%</h3>
-              <p className="text-emerald-100">Satisfaction Rate</p>
-            </div>
-            <div className="p-4">
-              <FaUsers className="text-4xl mx-auto mb-4 text-emerald-300" />
-              <h3 className="text-3xl font-bold mb-2">50+</h3>
-              <p className="text-emerald-100">Trusted Agents</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Our Values */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 className="text-3xl font-bold text-emerald-800 mb-12 text-center">
-          Our Core Values
-        </h2>
-        <div className="grid md:grid-cols-3 gap-8">
-          {[
-            {
-              title: "Transparency",
-              description:
-                "We believe in open communication and honest dealings with all our clients.",
-              icon: "🔍",
-            },
-            {
-              title: "Innovation",
-              description:
-                "Constantly improving our platform to serve you better with the latest technology.",
-              icon: "💡",
-            },
-            {
-              title: "Community",
-              description:
-                "Building relationships that go beyond transactions to create lasting value.",
-              icon: "🤝",
-            },
-          ].map((value, index) => (
-            <div
-              key={index}
-              className="bg-white p-8 rounded-xl shadow-md text-center"
-            >
-              <span className="text-4xl mb-4 block">{value.icon}</span>
-              <h3 className="text-xl font-bold text-emerald-700 mb-3">
-                {value.title}
-              </h3>
-              <p className="text-gray-600">{value.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Team CTA */}
-      <div className="bg-emerald-100 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-emerald-800 mb-6">
-            Meet Our Team
-          </h2>
-          <p className="text-gray-700 mb-8 max-w-2xl mx-auto">
-            Our team of experienced real estate professionals is dedicated to
-            helping you find your dream property or get the best value for your
-            current one.
+    <div>
+      <section className="page grid gap-12 py-16 lg:grid-cols-2 lg:items-center">
+        <div>
+          <p className="eyebrow">About PlotNest</p>
+          <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            A simpler way to find, rent and sell homes in Pakistan.
+          </h1>
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-neutral-600">
+            PlotNest connects people looking for a home with the owners who have one. Owners list for free,
+            and buyers and renters contact them directly, so there are no agent fees and no waiting for a callback.
           </p>
-          <button className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg transition">
-            Contact Us
-          </button>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/search" className="btn-primary">Start searching</Link>
+            <Link to="/create-listing" className="btn-outline">List your property</Link>
+          </div>
         </div>
-      </div>
+        <img
+          src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80"
+          alt="Keys handed over in front of a house"
+          className="aspect-[4/3] w-full rounded-xl object-cover"
+        />
+      </section>
+
+      {stats && (
+        <section className="border-y border-neutral-200 bg-neutral-50">
+          <dl className="page grid grid-cols-2 gap-6 py-10 md:grid-cols-4">
+            {[
+              [stats.total, "Homes listed"],
+              [stats.forRent, "For rent"],
+              [stats.forSale, "For sale"],
+              [stats.offers, "With a price cut"],
+            ].map(([n, label]) => (
+              <div key={label}>
+                <dt className="text-sm text-neutral-600">{label}</dt>
+                <dd className="mt-1 text-3xl font-bold tracking-tight">{n}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <section className="page grid gap-12 py-16 md:grid-cols-2">
+        {Object.entries(steps).map(([title, list]) => (
+          <div key={title}>
+            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+            <ol className="mt-6 space-y-6">
+              {list.map(([t, d], i) => (
+                <li key={t} className="flex gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-sm font-semibold">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="font-semibold">{t}</p>
+                    <p className="mt-1 text-neutral-600">{d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </section>
+
+      <section className="page pb-16">
+        <div className="card flex flex-col gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold">Questions or feedback?</h2>
+            <p className="mt-1 text-neutral-600">We read every message and usually reply within a day.</p>
+          </div>
+          <a href="mailto:info@plotnest.com" className="btn-dark shrink-0">Email us</a>
+        </div>
+      </section>
     </div>
   );
 };

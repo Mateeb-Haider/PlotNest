@@ -1,8 +1,14 @@
 import { useSelector } from "react-redux";
-import { Outlet, Navigate } from "react-router-dom";
+import { Outlet, Navigate, useLocation } from "react-router-dom";
+
 const PrivateRoute = () => {
   const { currentUser } = useSelector((state) => state.user);
-  return currentUser ? <Outlet /> : <Navigate to="/sign-in" />;
+  const location = useLocation();
+  return currentUser ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/sign-in" replace state={{ from: location.pathname + location.search }} />
+  );
 };
 
 export default PrivateRoute;

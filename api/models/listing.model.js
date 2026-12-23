@@ -5,6 +5,8 @@ const listingSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
+      maxlength: 120,
     },
     description: {
       type: String,
@@ -17,18 +19,22 @@ const listingSchema = new mongoose.Schema(
     regularPrice: {
       type: Number,
       required: true,
+      min: 0,
     },
     discountPrice: {
       type: Number,
-      required: true,
+      default: 0,
+      min: 0,
     },
     bathrooms: {
       type: Number,
       required: true,
+      min: 1,
     },
-      bedrooms: {
+    bedrooms: {
       type: Number,
       required: true,
+      min: 1,
     },
     furnished: {
       type: Boolean,
@@ -41,6 +47,7 @@ const listingSchema = new mongoose.Schema(
     type: {
       type: String,
       required: true,
+      enum: ["rent", "sale"],
     },
     offer: {
       type: Boolean,
@@ -53,10 +60,13 @@ const listingSchema = new mongoose.Schema(
     userRef: {
       type: String,
       required: true,
+      index: true,
     },
   },
   { timestamps: true }
 );
+
+listingSchema.index({ createdAt: -1 });
 
 const Listing = mongoose.model("Listing", listingSchema);
 

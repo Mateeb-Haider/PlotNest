@@ -2,54 +2,120 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: rgb(236, 253, 245);
-  color: rgb(15, 23, 42);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  #root {
+    min-height: 100vh;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-600 ring-offset-2;
+  }
 }
 
-#root {
-  min-height: 100vh;
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 h-11 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-black;
+  }
+  .btn-outline {
+    @apply btn border border-neutral-300 bg-white text-ink hover:border-ink;
+  }
+  .btn-ghost {
+    @apply btn text-ink hover:bg-neutral-100;
+  }
+  .btn-sm {
+    @apply h-9 px-3 text-[13px];
+  }
+  .input {
+    @apply block w-full h-11 rounded-lg border border-neutral-300 bg-white px-3.5 text-[15px] text-ink placeholder:text-neutral-400 transition-colors hover:border-neutral-400 focus:border-ink focus:outline-none focus:ring-0;
+  }
+  textarea.input {
+    @apply h-auto py-3 leading-relaxed;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-neutral-700;
+  }
+  .card {
+    @apply rounded-xl border border-neutral-200 bg-white;
+  }
+  .tag {
+    @apply inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 h-9 rounded-full border border-neutral-300 bg-white px-3.5 text-[13px] font-medium text-ink transition-colors hover:border-ink;
+  }
+  .chip-on {
+    @apply border-ink bg-ink text-white hover:border-ink;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500;
+  }
+  .skeleton {
+    @apply animate-pulse rounded bg-neutral-200;
+  }
 }
 
-.premium-swiper .swiper-button-prev,
-.premium-swiper .swiper-button-next {
-  width: 48px;
-  height: 48px;
+/* Listing gallery */
+.gallery .swiper-button-prev,
+.gallery .swiper-button-next {
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
-  background: rgba(6, 78, 59, 0.82);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 10px 25px rgba(6, 78, 59, 0.25);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.gallery .swiper-button-prev::after,
+.gallery .swiper-button-next::after {
+  font-size: 14px;
+  font-weight: 700;
+  color: #16191c;
+}
+.gallery .swiper-button-disabled {
+  opacity: 0 !important;
+}
+.gallery .swiper-pagination-fraction {
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+  width: auto;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.premium-swiper .swiper-button-prev:hover,
-.premium-swiper .swiper-button-next:hover {
-  background: rgba(5, 150, 105, 0.95);
-  transform: translateY(-1px) scale(1.03);
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
+.toast-in { animation: toast-in 0.18s ease-out; }
 
-.premium-swiper .swiper-button-prev::after,
-.premium-swiper .swiper-button-next::after {
-  font-size: 16px;
-  font-weight: 900;
-  color: #ecfdf5;
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
+.pop-in { animation: pop-in 0.18s ease-out; }
 
-.premium-swiper .swiper-button-disabled {
-  opacity: 0.35;
-}
-
-.premium-swiper .swiper-pagination-bullet {
-  background: #ffffff;
-  opacity: 0.6;
-}
-
-.premium-swiper .swiper-pagination-bullet-active {
-  background: #10b981;
-  opacity: 1;
-  width: 22px;
-  border-radius: 9999px;
+.typing-dot { animation: typing 1.2s infinite ease-in-out; }
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
 }

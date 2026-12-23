@@ -1,83 +1,75 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import ListiningItem from "../components/ListiningItem.jsx";
-import Loader from "../components/Loader.jsx";
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import Spinner from "../components/Spinner.jsx";
+import { api } from "../lib/api";
+
+const LIMIT = 12;
 
 const ShowAllListings = () => {
   const [listings, setListings] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState(null);
-  const [startIndex, setStartIndex] = useState(0);
-  const limit = 12;
 
-  const fetchListings = async (reset = false) => {
-    try {
-      setLoading(true);
-      const res = await fetch(
-        `${API_BASE_URL}/api/listing/get?limit=${limit}&startIndex=${
-          reset ? 0 : startIndex
-        }`
-      );
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to load listings");
-      setListings((prev) => (reset ? data : [...prev, ...data]));
-      setError(null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+  const load = async (startIndex) => {
+    const data = await api(`/api/listing/get?limit=${LIMIT + 1}&startIndex=${startIndex}`);
+    setHasMore(data.length > LIMIT);
+    return data.slice(0, LIMIT);
   };
 
   useEffect(() => {
-    fetchListings(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    load(0)
+      .then(setListings)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const loadMore = async () => {
-    setStartIndex((prev) => prev + limit);
+    setLoadingMore(true);
     try {
-      setLoading(true);
-      const res = await fetch(
-        `${API_BASE_URL}/api/listing/get?limit=${limit}&startIndex=${
-          startIndex + limit
-        }`
-      );
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to load listings");
-      setListings((prev) => [...prev, ...data]);
+      const more = await load(listings.length);
+      setListings((prev) => [...prev, ...more]);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   return (
-    <>
+    <div className="page py-10">
+      <h1 className="text-3xl font-bold tracking-tight">All homes</h1>
+      <p className="mt-1 text-neutral-600">Every home on PlotNest, newest first.</p>
+      {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {loading ? (
-        <Loader />
+        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i}>
+              <div className="skeleton aspect-[4/3] rounded-xl" />
+              <div className="skeleton mt-3 h-6 w-1/3" />
+              <div className="skeleton mt-2 h-4 w-2/3" />
+            </div>
+          ))}
+        </div>
       ) : (
-        <main className="p-4 max-w-6xl mx-auto pt-10">
-          <h1 className="text-2xl font-bold mb-4">All Listings</h1>
-          {error && <p className="text-red-500">{error}</p>}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <>
+          {listings.length === 0 && !error && <p className="mt-10 text-neutral-600">No homes listed yet.</p>}
+          <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {listings.map((listing) => (
               <ListiningItem key={listing._id} listing={listing} />
             ))}
           </div>
-          <div className="flex justify-center mt-6">
-            <button
-              onClick={loadMore}
-              disabled={loading}
-              className="bg-emerald-600 text-white px-4 py-2 rounded-lg disabled:opacity-60"
-            >
-              {loading ? "Loading" : "Load more"}
-            </button>
-          </div>
-        </main>
+          {hasMore && (
+            <div className="mt-12 flex justify-center">
+              <button onClick={loadMore} disabled={loadingMore} className="btn-outline px-8">
+                {loadingMore && <Spinner className="h-4 w-4" />} Show more homes
+              </button>
+            </div>
+          )}
+        </>
       )}
-    </>
+    </div>
   );
 };
 
